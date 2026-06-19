@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechZone - Pakistan's Premium Electronics Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" onclick="showPage('home')">Tech<span>Zone</span></a>
+    
+    <div class="nav-search">
+      <input type="text" id="searchInput" placeholder="Search phones, laptops, gadgets...">
+      <button onclick="loadProducts()">🔍</button>
+    </div>
+    
+    <div class="nav-actions">
+      <button class="nav-btn cart-btn" onclick="openCart()">
+        🛒 Cart
+        <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+      </button>
+      
+      <!-- Login Button (when logged out) -->
+      <button class="nav-btn nav-btn-ghost" id="loginBtn" onclick="openModal('loginModal')">Sign In</button>
+      
+      <!-- User Menu (when logged in) -->
+      <div id="userMenu" style="display:none;align-items:center;gap:.5rem">
+        <button class="nav-btn nav-btn-ghost" onclick="showPage('orders')">📦 Orders</button>
+        <button class="nav-btn nav-btn-primary" id="adminBtn" style="display:none" onclick="showPage('admin')">⚙️ Admin</button>
+        <button class="nav-btn nav-btn-ghost" onclick="logout()">
+          👤 <span id="userName"></span> &nbsp;↩
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== PAGES ==================== -->
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🇵🇰 Pakistan's #1 Electronics Store</div>
+      <h1>Next-Gen Tech<br><span>At Your Fingertips</span></h1>
+      <p>Shop the latest smartphones, laptops, gaming gear and smart home devices with fast delivery across Pakistan.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary" onclick="document.getElementById('products-section').scrollIntoView({behavior:'smooth'})">
+          Shop Now ↓
+        </button>
+        <button class="btn btn-outline" onclick="filterCategory('smartphones')">
+          📱 View Phones
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <!-- Categories -->
+    <section class="section">
+      <h2 class="section-title">Shop by <span>Category</span></h2>
+      <div class="categories-grid" id="categoriesGrid">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="section" id="products-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+        <h2 class="section-title" style="margin:0">Featured <span>Products</span></h2>
+        <select class="form-input" style="width:auto;min-width:160px" 
+                onchange="state.filters.sort=this.value; loadProducts()">
+          <option value="">Sort: Default</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+      
+      <div class="products-grid" id="productsGrid">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ORDERS PAGE -->
+<div id="page-orders" class="page">
+  <div class="container">
+    <section class="section">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+        <button onclick="showPage('home')" style="background:none;border:none;font-size:1.2rem;cursor:pointer">←</button>
+        <h2 class="section-title" style="margin:0">My <span>Orders</span></h2>
+      </div>
+      <div id="ordersContainer">
+        <div class="loading"><div class="spinner"></div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="page-admin" class="page">
+  <div class="container">
+    <section class="section">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+        <button onclick="showPage('home')" style="background:none;border:none;font-size:1.2rem;cursor:pointer">←</button>
+        <h2 class="section-title" style="margin:0">Admin <span>Panel</span></h2>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" onclick="loadAdminTab('overview')">📊 Overview</button>
+        <button class="tab-btn" data-tab="products" onclick="loadAdminTab('products')">📦 Products</button>
+      </div>
+
+      <!-- Overview Tab -->
+      <div id="adminOverview">
+        <div class="admin-grid">
+          <div class="stat-card blue">
+            <div class="stat-icon">📦</div>
+            <div class="stat-value" id="statProducts">—</div>
+            <div class="stat-label">Total Products</div>
+          </div>
+          <div class="stat-card orange">
+            <div class="stat-icon">🛒</div>
+            <div class="stat-value" id="statOrders">—</div>
+            <div class="stat-label">Total Orders</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value" id="statRevenue" style="font-size:1.2rem">—</div>
+            <div class="stat-label">Total Revenue</div>
+          </div>
+          <div class="stat-card purple">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="statUsers">—</div>
+            <div class="stat-label">Registered Users</div>
+          </div>
+        </div>
+
+        <h3 style="font-weight:700;margin-bottom:1rem">Recent Orders</h3>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recentOrdersBody">
+            <tr><td colspan="5" style="text-align:center;color:var(--gray-4)">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Products Tab -->
+      <div id="adminProducts" style="display:none">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+          <button class="btn btn-primary" onclick="openModal('addProductModal')">+ Add Product</button>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductsBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--gray-4)">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ==================== CART SIDEBAR ==================== -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <div class="cart-title">🛒 My Cart</div>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  
+  <div class="cart-items" id="cartItems">
+    <div class="empty-state">
+      <div class="empty-state-icon">🛒</div>
+      <h3>Cart is empty</h3>
+      <p>Add some awesome gadgets!</p>
+    </div>
+  </div>
+  
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cartTotal">₨ 0</span>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="openCheckout()">
+      Proceed to Checkout →
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Welcome Back 👋</div>
+      <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
+    </div>
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+      <div class="divider">or</div>
+      <button type="button" class="btn btn-outline btn-full" style="border-color:var(--gray-5);color:var(--dark)" 
+              onclick="closeModal('loginModal'); openModal('signupModal')">
+        Create new account
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--gray-3)">
+      Admin demo: admin@techzone.pk / admin123
+    </p>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create Account 🚀</div>
+      <button class="modal-close" onclick="closeModal('signupModal')">✕</button>
+    </div>
+    <form onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="signupName" class="form-input" placeholder="Ali Hassan" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" id="signupEmail" class="form-input" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="signupPassword" class="form-input" placeholder="Min 8 characters" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+      <div class="divider">or</div>
+      <button type="button" class="btn btn-outline btn-full" style="border-color:var(--gray-5);color:var(--dark)"
+              onclick="closeModal('signupModal'); openModal('loginModal')">
+        Sign in to existing account
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-header">
+      <div class="modal-title">Product Details</div>
+      <button class="modal-close" onclick="closeModal('productModal')">✕</button>
+    </div>
+    <div id="productDetail"></div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Checkout 🎯</div>
+      <button class="modal-close" onclick="closeModal('checkoutModal')">✕</button>
+    </div>
+    <div id="checkoutSummary"></div>
+    <form onsubmit="handleCheckout(event)">
+      <div class="form-group">
+        <label class="form-label">Shipping Address</label>
+        <textarea id="shippingAddress" class="form-input" rows="3" 
+                  placeholder="House No., Street, Area, City, Province" required style="resize:vertical"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Method</label>
+        <select id="paymentMethod" class="form-input" required>
+          <option value="cod">💵 Cash on Delivery</option>
+          <option value="easypaisa">📱 Easypaisa</option>
+          <option value="jazzcash">📱 JazzCash</option>
+          <option value="bank">🏦 Bank Transfer</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Place Order ✅</button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Product Modal (Admin) -->
+<div class="modal-overlay" id="addProductModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title">Add New Product</div>
+      <button class="modal-close" onclick="closeModal('addProductModal')">✕</button>
+    </div>
+    <form id="addProductForm" onsubmit="handleAddProduct(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Product Name *</label>
+          <input type="text" id="pName" class="form-input" placeholder="iPhone 15 Pro" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (₨) *</label>
+          <input type="number" id="pPrice" class="form-input" placeholder="249999" required min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Original Price (₨)</label>
+          <input type="number" id="pOriginalPrice" class="form-input" placeholder="279999" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stock *</label>
+          <input type="number" id="pStock" class="form-input" placeholder="50" required min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand</label>
+          <input type="text" id="pBrand" class="form-input" placeholder="Apple">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select id="pCategory" class="form-input">
+            <option value="">Select Category</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Image URL</label>
+          <input type="url" id="pImage" class="form-input" placeholder="https://...">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Description</label>
+          <textarea id="pDesc" class="form-input" rows="3" style="resize:vertical" placeholder="Product description..."></textarea>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:.5rem">
+          <input type="checkbox" id="pFeatured" style="width:auto">
+          <label for="pFeatured" class="form-label" style="margin:0;cursor:pointer">Featured Product</label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:.5rem">Save Product</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ==================== FOOTER ==================== -->
+<footer style="background:var(--dark);color:var(--gray-4);text-align:center;padding:2rem;margin-top:3rem;font-size:.85rem">
+  <div style="font-size:1.2rem;font-weight:800;color:white;margin-bottom:.5rem">Tech<span style="color:var(--primary)">Zone</span></div>
+  <p>Pakistan's Premium Electronics Store 🇵🇰</p>
+  <p style="margin-top:.5rem">© 2025 TechZone. Built with Node.js + MySQL</p>
+</footer>
+
+<script src="js/main.js"></script>
+
+<script>
+  // Admin tab toggle helper
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.getElementById('adminOverview').style.display = tab === 'overview' ? 'block' : 'none';
+      document.getElementById('adminProducts').style.display = tab === 'products' ? 'block' : 'none';
+    });
+  });
+</script>
+
+</body>
+</html>
